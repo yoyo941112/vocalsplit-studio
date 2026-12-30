@@ -1,0 +1,3 @@
+# Benchmark overlapping singers · GPU volunteer A
+
+Branch bench/two-singers. Own benchmarks/voices/ only. Find a locally runnable two-singer model. Verify code and weight terms separately before running. Record source, revision and reproduction command. Start with a cleared 15-second duet made from two isolated recordings with solo and overlapping phrases. Keep reference tracks private. Compare both source assignments using a single assignment per song. Report overlap SI-SDR improvement over mixture, audible leakage, identity swaps, GPU, peak memory and runtime. Stop at one candidate if licensing or hardware blocks further work. Submit a result table and recommendation, no audio or weights.
