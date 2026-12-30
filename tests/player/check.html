@@ -1,0 +1,53 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>雙聲練習室測試</title>
+<pre id="log"></pre>
+<script type="module">
+import {createPlayer, demo} from '../../web/player.js'
+const log = s => document.querySelector('#log').textContent += s + '\n'
+const rate = 48000
+const files = demo()
+function check(ok,label) {
+  if (!ok) throw Error(label)
+}
+function amplitude(x,hz,offset) {
+  let sum = 0
+  for (let i = 0; i < rate; i++) sum += x[offset+i] * Math.sin(2*Math.PI*hz*i/rate)
+  return sum * 2 / rate / .12
+}
+async function run(swapped,guide,partner,passes) {
+  const ctx = new OfflineAudioContext(1,rate*(passes*7+1),rate)
+  const p = createPlayer(ctx)
+  check(await p.load(...files) === 12,'duration')
+  if (swapped) p.swap()
+  const settings = {start:3,end:8,leadIn:2,guide,partner,fade:true}
+  await p.play(settings)
+  await p.play(settings)
+  const data = (await ctx.startRendering()).getChannelData(0)
+  const tones = swapped ? [440,330] : [330,440]
+  log('導唱 / 搭檔 Hz ' + tones.join(' / '))
+  for (let i=0; i<passes; i++) {
+    const expected = [guide * [1,.5,.25,0,0][i],partner]
+    for (const t of [.5,3,5.5]) {
+      const measured = tones.map(hz=>amplitude(data,hz,Math.round((.02+7*i+t)*rate)))
+      check(measured.every((x,j)=>Math.abs(x-expected[j])<.001),'gain '+i+' '+measured)
+      if (t===3) log('第 '+(i+1)+' 輪 '+measured.map(x=>Math.abs(x).toFixed(4)).join(' / '))
+    }
+  }
+  const view = new DataView(await (await p.exportGuide(3,8)).arrayBuffer())
+  check(view.getUint16(20,true)===1 && view.getUint16(34,true)===16 &&
+    view.getUint32(24,true)===rate && view.getUint16(22,true)===1 &&
+    view.getUint32(40,true)===rate*10 && view.byteLength===44+rate*10,'PCM header')
+  const original = new DataView(await files[Number(swapped)].arrayBuffer())
+  for (let i=0; i<5*rate; i++)
+    check(view.getInt16(44+i*2,true)===original.getInt16(44+(i+3*rate)*2,true),'sample '+i)
+  log('WAV 240000 samples OK')
+}
+try {
+  await run(false,1,1,5)
+  await run(true,.3,1,4)
+  await run(false,0,1,1)
+  await run(false,1,0,1)
+  log('PASS')
+} catch (e) { log('FAIL '+e); throw e }
+</script>
