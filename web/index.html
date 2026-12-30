@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雙聲練習室 · VocalSplit Studio</title>
+<link rel="stylesheet" href="style.css">
+<main>
+  <header><strong><i aria-hidden="true">▂▆█▅▃</i> 雙聲練習室</strong><small>音檔只留在這台裝置</small></header>
+  <section>
+    <div class="row"><h1>選擇兩個聲部</h1><button id="demo">示範音 · 低音＝導唱、高音＝搭檔（12 秒）</button></div>
+    <p>選兩個從同一時間開始的 WAV 或 MP3。想練的旋律放在導唱。</p>
+    <div id="tracks"></div>
+    <div class="row">
+      <div class="modes" role="group" aria-label="聆聽方式">
+        <button aria-pressed="true">一起聽</button><button aria-pressed="false">只聽導唱</button><button aria-pressed="false">只聽搭檔</button>
+      </div>
+      <button id="swap">⇅ 互換聲部</button>
+    </div>
+    <p id="info" role="status">還沒選檔？先用示範音試聽。</p>
+  </section>
+  <section>
+    <h2>設定練習區間</h2>
+    <div class="settings">
+      <label>起點 A（秒）<input id="start" type="number" min="0" step="any" value="3"></label>
+      <label>終點 B（秒）<input id="end" type="number" min="0" step="any" value="8"></label>
+      <label>前導（秒）<input id="leadIn" type="number" min="0" step="any" value="2"></label>
+      <label><span><input id="fade" type="checkbox" checked> 導唱逐輪漸弱</span><small>100% → 50% → 25% → 靜音</small></label>
+    </div>
+    <p id="short"></p>
+    <p role="status" id="pending"></p>
+    <div class="transport">
+      <button id="play">▶ 播放練習</button><button id="stop">■ 停止</button>
+      <div id="status"><b id="time">0.00 秒</b><span id="phase">尚未播放</span><span id="round">第 1 輪</span><span id="level">導唱 100%</span></div>
+    </div>
+    <p role="alert" id="error"></p>
+    <div class="export"><button id="save">下載導唱 WAV ↓</button><small>只存起點到終點的導唱原音，沒有前導和搭檔。調音量或漸弱都不影響下載。</small></div>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</html>
